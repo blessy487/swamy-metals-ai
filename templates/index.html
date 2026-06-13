@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Swamy Metals Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <h1>Swamy Metals AI Dashboard</h1>
+
+    <!-- Dashboard Statistics -->
+
+    <div class="dashboard">
+
+        <div class="stat-card">
+            <h2>Inventory Items</h2>
+            <h1>{{ inventory_count }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h2>Low Stock</h2>
+            <h1>{{ lowstock_count }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h2>Pending Credit</h2>
+            <h1>₹{{ total_credit }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h2>High Risk</h2>
+            <h1>{{ high_risk_count }}</h1>
+        </div>
+
+    </div>
+
+    <!-- AI Business Insights -->
+
+    <div class="card">
+
+        <h2>🤖 AI Business Insights</h2>
+
+        <p>
+            • <b>{{ fastest_item }}</b> is currently the fastest moving product.
+        </p>
+
+        <p>
+            • {{ products_to_restock }} products require restocking based on predicted demand.
+        </p>
+
+        <p>
+            • Total pending credit exposure is ₹{{ total_credit }}.
+        </p>
+
+        <p>
+            • Consider following up with high-risk customers to improve cash flow.
+        </p>
+
+    </div>
+
+    <!-- High Risk Customers -->
+
+    <div class="card">
+
+        <h2>🚨 High Risk Customers</h2>
+
+        {% for customer in high_risk %}
+
+        <p>
+            {{ customer[1] }}
+            - ₹{{ customer[2] }}
+            - {{ customer[3] }} days pending
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Add Inventory -->
+
+    <div class="card">
+
+        <h2>Add Inventory</h2>
+
+        <form method="POST" action="/add">
+
+            <input
+                type="text"
+                name="item"
+                placeholder="Item Name"
+                required>
+
+            <input
+                type="number"
+                name="stock"
+                placeholder="Stock Quantity"
+                required>
+
+            <button type="submit">
+                Add Item
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Record Sale -->
+
+    <div class="card">
+
+        <h2>📦 Record Sale</h2>
+
+        <form method="POST" action="/add_sale">
+
+            <input
+                type="text"
+                name="item"
+                placeholder="Item Name"
+                required>
+
+            <input
+                type="number"
+                name="quantity"
+                placeholder="Quantity Sold"
+                required>
+
+            <button type="submit">
+                Record Sale
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Add Credit -->
+
+    <div class="card">
+
+        <h2>Add Customer Credit</h2>
+
+        <form method="POST" action="/add_credit">
+
+            <input
+                type="text"
+                name="customer"
+                placeholder="Customer Name"
+                required>
+
+            <input
+                type="number"
+                name="amount"
+                placeholder="Amount Due"
+                required>
+
+            <input
+                type="number"
+                name="days_pending"
+                placeholder="Days Pending"
+                required>
+
+            <button type="submit">
+                Add Credit
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Low Stock Alerts -->
+
+    <div class="card">
+
+        <h2>⚠ Low Stock Alerts</h2>
+
+        {% for item in lowstock %}
+
+        <p>
+            {{ item[1] }} : Only {{ item[2] }} left
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- AI Prediction Section -->
+
+    <div class="card">
+
+        <h2>🤖 AI Demand Prediction & Restock Suggestions</h2>
+
+        <table>
+
+            <tr>
+                <th>Item</th>
+                <th>Current Stock</th>
+                <th>Total Sold</th>
+                <th>Predicted Demand</th>
+                <th>Recommended Restock</th>
+            </tr>
+
+            {% for p in predictions %}
+
+            <tr>
+                <td>{{ p.item }}</td>
+                <td>{{ p.stock }}</td>
+                <td>{{ p.sold }}</td>
+                <td>{{ p.prediction }}</td>
+                <td>{{ p.restock }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <!-- Sales History -->
+
+    <div class="card">
+
+        <h2>Sales History</h2>
+
+        <table>
+
+            <tr>
+                <th>Item</th>
+                <th>Quantity Sold</th>
+            </tr>
+
+            {% for sale in sales %}
+
+            <tr>
+                <td>{{ sale[1] }}</td>
+                <td>{{ sale[2] }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <!-- Customer Credit Records -->
+
+    <div class="card">
+
+        <h2>Customer Credit Records</h2>
+
+        <table>
+
+            <tr>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Days Pending</th>
+            </tr>
+
+            {% for credit in credits %}
+
+            <tr>
+                <td>{{ credit[1] }}</td>
+                <td>₹{{ credit[2] }}</td>
+                <td>{{ credit[3] }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <!-- Inventory List -->
+
+    <div class="card">
+
+        <h2>Inventory List</h2>
+
+        <table>
+
+            <tr>
+                <th>Item</th>
+                <th>Stock</th>
+                <th>Action</th>
+            </tr>
+
+            {% for item in inventory %}
+
+            <tr>
+
+                <td>{{ item[1] }}</td>
+
+                <td>{{ item[2] }}</td>
+
+                <td>
+                    <a href="/delete/{{ item[0] }}">
+                        Delete
+                    </a>
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</body>
+
+</html>
